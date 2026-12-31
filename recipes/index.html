@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5O0WH+WJgieEnXaxfCLJIN4ecylk6pKvO5v1cjmYYsA='; style-src 'sha256-TbSrh9P08VCoez5Hn4Lgq+VHXOxiOCyXnMx+QWYdlCU='; connect-src https://film.recipes; form-action 'none'; base-uri 'none'">
+<title>Recipe maker for the Keystone mod, Fujifilm X-T30</title>
+<style>/* Same family as the mod's page: black on white, one yellow SD card. */
+:root { color-scheme: light; --bg: #fff; --fill: #f1f1f1; --ink: #000; --soft: #5a5a5a; --line: #d6d6d6; --edge: #767676; --bar: #000; --bar-ink: #fff; --ok: #11702f; --bad: #b8141b; --look: #8a4b00; --yellow: #ffde00; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg: #000; --fill: #1d1d1d; --ink: #fff; --soft: #ababab; --line: #3b3b3b; --edge: #8a8a8a; --bar: #1d1d1d; --ok: #62d582; --bad: #ff867f; --look: #ffb454; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; } fieldset { border: 0; min-width: 0; }
+h1, h2 { font-weight: 750; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.2vw, 4.2rem); } h2 { font-size: clamp(2rem, 4.2vw, 3rem); }
+h3, legend { font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.soft { color: var(--soft); } svg { display: block; flex: none; }
+.wrap { max-width: 71rem; margin: 0 auto; padding: 0 1.25rem; }
+.vh, input[type=file] { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.only { position: sticky; top: 0; z-index: 2; background: var(--bar); color: var(--bar-ink); font-size: .95rem; line-height: 1.35; } .only .wrap { padding-block: .7rem; }
+header p { margin-top: 1rem; max-width: 36rem; font-size: 1.2rem; line-height: 1.4; } header .soft { font-size: 1rem; margin-top: .5rem; }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 4.5rem; padding-top: clamp(2rem, 5vw, 3.75rem); }
+.left { display: grid; gap: 3rem; min-width: 0; }
+.step { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0 1rem; align-content: start; }
+.n { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 700; }
+.step .t { font-size: 1.6rem; line-height: 1.2; padding-top: .1rem; }
+.more { grid-column: 2; padding-top: .6rem; min-width: 0; }
+@media (max-width: 40rem) { .more { grid-column: 1 / -1; padding-top: 1rem; } }
+textarea, select, .f input { width: 100%; font: inherit; font-size: 1.0625rem; color: var(--ink); background: var(--bg); border: 2px solid var(--edge); border-radius: .7rem; padding: .6rem .8rem; }
+textarea { display: block; margin-top: .75rem; line-height: 1.45; resize: vertical; } ::placeholder { color: var(--soft); opacity: 1; }
+select { appearance: none; height: 3rem; padding-right: 2.4rem; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: .42rem .42rem; background-position: right 1.35rem center, right .95rem center; background-repeat: no-repeat; }
+textarea:focus-visible, select:focus-visible, .f input:focus-visible { border-color: var(--ink); outline-offset: 0; border-radius: .7rem; }
+.btn { display: inline-block; padding: .8rem 1.6rem; border: 0; border-radius: .7rem; background: var(--ink); color: var(--bg); font: inherit; font-size: 1.1rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn[disabled], .btn[aria-disabled=true] { cursor: not-allowed; }
+.link { display: inline-block; padding: .5rem 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; } .link:hover { text-decoration-thickness: 2px; }
+input:focus-visible + .link { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: center; margin-top: 1rem; }
+.note { background: var(--fill); border-radius: .7rem; padding: .85rem 1rem; line-height: 1.4; margin-top: 1.1rem; display: flex; gap: .7rem; } .note span { min-width: 0; overflow-wrap: anywhere; } .note a { color: inherit; font-weight: 700; } .note svg { margin-top: .1rem; }
+.bad { color: var(--bad); } .good { color: var(--ok); } .look { color: var(--look); }
+/* what was read */
+.rep { margin-top: 1.5rem; } .rep h3 { display: flex; gap: .55rem; align-items: center; }
+.rep details, .rep details:last-of-type { border: 0; } .rep summary { padding: 0 0 .5rem; min-height: 2.75rem; }
+.rep ul { padding: 0; list-style: none; margin-top: .4rem; } .rep li { padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.4; overflow-wrap: anywhere; } .rep li small { display: block; font-size: .92rem; color: var(--soft); }
+/* the form */
+fieldset + fieldset { margin-top: 2rem; } legend { margin-bottom: .75rem; }
+.grid { display: grid; gap: 1.1rem 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .wide { grid-column: 1 / -1; }
+@media (max-width: 24rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.f label { display: block; font-weight: 600; margin-bottom: .3rem; } .f small { display: block; font-size: .92rem; line-height: 1.35; color: var(--soft); margin-top: .3rem; } .f small.look { color: var(--look); font-weight: 600; }
+.f.mark select, .f.mark input { border-color: var(--look); }
+/* the card */
+.sd { color-scheme: light; position: relative; background: var(--yellow); color: #000; border-radius: 1.75rem; clip-path: polygon(0 0, calc(100% - 4.5rem) 0, 100% 4.5rem, 100% 100%, 0 100%); padding: 1.5rem; display: flex; flex-direction: column; min-width: 0; }
+.sd :focus-visible { outline-color: #000; } .pins { display: flex; gap: .5rem; padding-right: 4.75rem; } .pins i { flex: 1; height: 2.6rem; border-radius: .3rem; background: #e3c400; }
+.sd .top { padding: 1.6rem 0 1.4rem; } .sd h2 { font-size: 2.25rem; overflow-wrap: anywhere; } .sd #say { margin-top: .6rem; line-height: 1.4; }
+.sd .f { margin-top: 1.3rem; } .fname { display: flex; align-items: center; gap: .5rem; font-size: 1.15rem; } .sd .f input { background: #fff; color: #000; border-color: #000; text-transform: uppercase; flex: 1; min-width: 0; } .sd .f small { color: #000; }
+.tick { display: flex; gap: .7rem; align-items: center; margin-top: 1.2rem; font-weight: 600; line-height: 1.35; cursor: pointer; } .tick input { width: 1.5rem; height: 1.5rem; margin: 0; flex: none; accent-color: #000; }
+.sd .btn { display: block; width: 100%; margin-top: 1.2rem; padding: 1rem; background: #000; color: #fff; font-size: 1.15rem; } .sd .btn[aria-disabled=true] { background: transparent; color: #000; box-shadow: inset 0 0 0 2px #000; }
+#stop { margin-top: 1rem; font-weight: 600; line-height: 1.4; } #stop:empty { margin: 0; } .sd .note { background: #fff; color: #000; } .sd .note .good { color: #11702f; }
+.sd details { border-top: 2px solid #000; border-bottom: 0; } .sd details summary { font-size: 1.0625rem; padding: .75rem 0; } pre { margin: 0; max-height: 17rem; overflow: auto; background: #fff; color: #000; border-radius: .7rem; padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+#card { padding-top: clamp(3rem, 8vw, 6rem); } .two { display: grid; gap: 2.5rem 4.5rem; margin-top: 2rem; }
+.how { padding-left: 1.4rem; } .how li { padding: 0 0 .95rem .5rem; } .how li::marker { font-weight: 700; }
+details { border-top: 1px solid var(--line); } details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 700; font-size: 1.15rem; } summary::-webkit-details-marker { display: none; }
+summary svg { transition: transform .15s; } details[open] summary svg { transform: rotate(180deg); } details ul { padding: 0 0 1.2rem 1.25rem; } details li { padding: .2rem 0; }
+footer { margin-top: clamp(3rem, 8vw, 6rem); padding: 1.75rem 0 3rem; border-top: 1px solid var(--line); font-size: .95rem; } footer p { max-width: 46rem; } footer p + p { margin-top: .6rem; }
+@media (min-width: 60rem) {
+  .wrap { padding: 0 2.5rem; } .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tool { grid-template-columns: minmax(0, 1fr) 25rem; grid-template-rows: auto 1fr; } .sd { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 4rem; max-height: calc(100vh - 5rem); overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+header a { color: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="vh" aria-hidden="true">
+<symbol id="ok" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+<symbol id="no" viewBox="0 0 20 20"><path d="M4.5 4.5l11 11m0-11l-11 11" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+<symbol id="look" viewBox="0 0 20 20"><path d="M10 3v9m0 2.500v2.700" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
+<symbol id="dash" viewBox="0 0 20 20"><path d="M4 10h12" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+<symbol id="down" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+</svg>
+
+<div class="only"><div class="wrap"><b>Only for the first X-T30 with the Keystone mod.</b> Not for the X-T30 II, the X-T30 III or a camera without the mod.</div></div>
+
+<main class="wrap">
+<div class="tool">
+<header>
+<h1>Recipe maker</h1>
+<p>Make a film recipe file for the Keystone mod on your Fujifilm X-T30.</p>
+<p class="soft">By @akadaag. Not affiliated with Fujifilm.</p>
+<p class="soft">No mod yet? <a href="../">Create the Keystone card files</a> first.</p>
+</header>
+
+<div class="left">
+<section class="step" aria-labelledby="t1"><span class="n" aria-hidden="true">1</span><h2 class="t" id="t1">Paste a recipe, or skip this</h2>
+<div class="more">
+<label for="paste">Copy the settings from any site and paste them here. A film.recipes link works too.</label>
+<textarea id="paste" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Film Simulation: Classic Chrome&#10;Dynamic Range: DR200&#10;Highlight: -1&#10;…"></textarea>
+<div class="row"><button class="btn" id="read" type="button">Read it</button><span><input type="file" id="file"><label class="link" for="file">Open a .JSN file</label></span><button class="link" id="fresh" type="button">Start over</button></div>
+<div id="said" role="status" tabindex="-1"></div>
+<div id="report"></div>
+</div></section>
+
+<section class="step" aria-labelledby="t2"><span class="n" aria-hidden="true">2</span><h2 class="t" id="t2">Check the settings</h2>
+<form class="more" id="form" autocomplete="off"></form></section>
+</div>
+
+<section class="sd" id="sd" aria-labelledby="title">
+<div class="pins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="top">
+<h2 id="title"></h2><p id="say"></p>
+<div class="f"><label for="fname">File name</label><span class="fname"><input id="fname" maxlength="8" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="fhint"><b>.JSN</b></span><small id="fhint">Up to 8 letters or numbers. A file with the same name on the card is replaced.</small></div>
+<label class="tick" id="tick" hidden><input type="checkbox" id="checked"><span>I've checked the settings against the original</span></label>
+<div id="stop" role="status"></div>
+<a class="btn" id="save" role="button" tabindex="0">Save the recipe</a>
+<div class="note" id="inapp" hidden><span><b>This page seems to be open inside another app.</b> Saving may not work here: open it in your normal browser.</span></div>
+<div id="saved" role="status"></div>
+</div>
+<details id="prev"><summary>What's in the file<svg width="16" height="16" aria-hidden="true"><use href="#down"/></svg></summary><pre id="file-text" tabindex="0"></pre></details>
+</section>
+</div>
+
+<section id="card" aria-labelledby="t3">
+<h2 id="t3">Put it on the card</h2>
+<div class="two">
+<ol class="how">
+<li><b>Copy the file</b> to the folder <b>FUJIMOD/RECIPES</b> on the card that has the mod.</li>
+<li><b>Start the camera with the mod,</b> as you always do. The recipes are read at start.</li>
+<li><b>Open FUJIMOD, go to RECIPES</b> and press OK on the recipe. It says OK when the settings are in use.</li>
+<li><b>To change it later,</b> press the joystick right on the recipe, or open the file here again.</li>
+</ol>
+<div>
+<details><summary>What a recipe file can't do<svg width="20" height="20" aria-hidden="true"><use href="#down"/></svg></summary><ul>
+<li>Clarity, D-Range Priority, Smooth Skin and the white-priority Auto WB: the X-T30 doesn't have them</li>
+<li>ISO: this version of the mod leaves it alone. If the file has one, FUJIMOD says OK NO ISO</li>
+<li>Exposure compensation: only a reminder in the file. Turn the camera's dial</li>
+<li>Custom white balance and warm / cool toning: set them on the camera</li></ul></details>
+<details><summary>Rules of the camera<svg width="20" height="20" aria-hidden="true"><use href="#down"/></svg></summary><ul>
+<li>Color Chrome FX Blue needs Color Chrome effect on Weak or Strong</li>
+<li>Grain size needs Grain effect on Weak or Strong</li>
+<li>Highlight and Shadow go in half steps, from -2 to +4. Color, Sharpness and Noise reduction in whole steps, from -4 to +4</li>
+<li>Kelvin has 31 values, from 2500 to 10000 K</li></ul></details>
+<details><summary>It isn't in the list?<svg width="20" height="20" aria-hidden="true"><use href="#down"/></svg></summary><ul>
+<li>Check the folder, FUJIMOD/RECIPES, and that the name ends in .JSN. Some phones and computers add .txt or .json</li>
+<li>The name can have 8 letters or numbers before .JSN, no more. "KODAK (1).JSN" won't work</li>
+<li>The camera reads up to 48 recipes</li>
+<li>Switch off and start with the mod again</li></ul></details>
+</div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p>Everything happens on your device: no uploads, no tracking. Only when you ask to read a film.recipes link, your browser asks that site for that page.</p>
+<p>Recipes belong to the people who made them. This page comes with none: you bring the settings. No warranty, use at your own risk.</p>
+</div></footer>
+<script>"use strict";
+// Recipes for the X-T30 mod: what the camera accepts, the file, and the reading of pasted text.
+// Pure logic, no page. The rules are those of the mod's own two parsers (see prove/).
+const FILMS = [["Provia", "PROVIA / Standard"], ["Velvia", "Velvia / Vivid"], ["Astia", "ASTIA / Soft"], ["Classic Chrome", "Classic Chrome"],
+  ["PRO Neg. Hi", "PRO Neg. Hi"], ["PRO Neg. Std", "PRO Neg. Std"], ["Eterna", "ETERNA / Cinema"],
+  ["Classic Negative", "Classic Neg."], ["Bleach Bypass", "ETERNA Bleach Bypass"], ["Nostalgic Neg.", "Nostalgic Neg."], ["REALA ACE", "REALA ACE"],
+  ["Acros", "ACROS"], ["Acros+Ye", "ACROS+Ye"], ["Acros+R", "ACROS+R"], ["Acros+G", "ACROS+G"],
+  ["Monochrome", "Monochrome"], ["Monochrome+Ye", "Monochrome+Ye"], ["Monochrome+R", "Monochrome+R"], ["Monochrome+G", "Monochrome+G"], ["Sepia", "Sepia"]];
+const ADDED = ["Classic Negative", "Bleach Bypass", "Nostalgic Neg.", "REALA ACE"];
+const WBS = ["Auto", "Daylight", "Shade", "Fluorescent 1", "Fluorescent 2", "Fluorescent 3", "Incandescent", "Underwater", "Kelvin"];
+const KELVINS = [2500, 2550, 2650, 2700, 2800, 2850, 2950, 3000, 3100, 3200, 3300, 3400, 3600, 3700, 3800, 4000, 4200, 4300, 4500, 4800, 5000, 5300, 5600, 5900, 6300, 6700, 7100, 7700, 8300, 9100, 10000];
+const ISOS = [-1, -2, -3, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 25600, 51200];
+const LEVELS = ["Off", "Weak", "Strong"], SIZES = ["Small", "Large"], DRS = ["DR100", "DR200", "DR400", "DR-Auto"];
+const NAME_MAX = 25, FILE_MAX = 3839, SOURCE_MAX = 200;
+const steps = (lo, hi, by) => Array.from({ length: Math.round((hi - lo) / by) + 1 }, (_, i) => lo + i * by);
+const signed = n => (n > 0 ? "+" : "") + n;
+const isMono = film => /^(Acros|Monochrome)/.test(film);
+
+// one row per setting: key in the file, label, values, value without it in the file
+const FIELDS = {
+  film: { key: "film_simulation", label: "Film simulation", values: FILMS.map(f => f[0]), none: "", show: v => FILMS.find(f => f[0] === v)?.[1] ?? "not chosen" },
+  grain: { key: "grain_roughness", label: "Grain effect", values: LEVELS, none: "Off" },
+  size: { key: "grain_size", label: "Grain size", values: SIZES, none: "Small" },
+  chrome: { key: "color_chrome_effect", label: "Color Chrome effect", values: LEVELS, none: "Off" },
+  blue: { key: "color_chrome_fx_blue", label: "Color Chrome FX Blue", values: LEVELS, none: "Off" },
+  wb: { key: "white_balance", label: "White balance", values: WBS, none: "Auto" },
+  kelvin: { key: "wb_kelvin", label: "Color temperature", values: KELVINS, none: 5600, show: v => v + " K" },
+  red: { key: "white_balance_red", label: "WB shift, red", values: steps(-9, 9, 1), none: 0, show: signed },
+  blueShift: { key: "white_balance_blue", label: "WB shift, blue", values: steps(-9, 9, 1), none: 0, show: signed },
+  dr: { key: "dynamic_range", label: "Dynamic range", values: DRS, none: "DR100" },
+  high: { key: "highlight", label: "Highlight tone", values: steps(-2, 4, .5), none: 0, show: signed },
+  shadow: { key: "shadow", label: "Shadow tone", values: steps(-2, 4, .5), none: 0, show: signed },
+  color: { key: "color", label: "Color", values: steps(-4, 4, 1), none: 0, show: signed },
+  sharp: { key: "sharpness", label: "Sharpness", values: steps(-4, 4, 1), none: 0, show: signed },
+  nr: { key: "high_iso_nr", label: "Noise reduction", values: steps(-4, 4, 1), none: 0, show: signed },
+  mg: { key: "monochromatic_color_mg", label: "Magenta / green tint", values: steps(-9, 9, 1), none: 0, show: signed },
+  iso: { key: "iso", label: "ISO", values: [null, ...ISOS], none: null, show: v => v === null ? "Not set" : v < 0 ? "AUTO" + -v : String(v) },
+  ev: { key: "exposure_compensation_thirds", label: "Exposure compensation", values: [null, ...steps(-15, 15, 1)], none: null, show: v => v === null ? "Not set" : thirds(v) },
+};
+function thirds(n) { const a = Math.abs(n), w = Math.floor(a / 3), f = a % 3 ? `${a % 3}/3` : ""; return n ? (n < 0 ? "-" : "+") + [w || "", f].filter(Boolean).join(" ") : "0"; }
+const show = (id, v) => (FIELDS[id].show ?? String)(v);
+const blank = () => ({ name: "", source: "", extra: {}, ...Object.fromEntries(Object.entries(FIELDS).map(([id, f]) => [id, f.none])) });
+
+// ---- names ----
+const plain = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s+/g, " ");
+const cameraName = s => plain(s).replace(/[^\x20-\x7e]/g, "").replace(/ +/g, " ").trim().slice(0, NAME_MAX).trim();
+const fileStem = s => plain(s).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 8);
+const DEVICE = /^(CON|PRN|AUX|NUL|COM\d|LPT\d)$/;       // Windows cannot make these files
+const fileName = s => { const n = fileStem(s) || "RECIPE"; return (DEVICE.test(n) ? n + "_" : n) + ".JSN"; };
+
+// ---- what stops the file, what has no effect ----
+function problems(r) {
+  const out = [];
+  if (!cameraName(r.name)) out.push(["name", "Give the recipe a name. FUJIMOD ignores a file without one."]);
+  for (const [id, f] of Object.entries(FIELDS)) if (!f.values.includes(r[id])) out.push([id, id === "film" ? "Choose the film simulation." : `${f.label}: the camera doesn't have this value.`]);
+  if (!out.length && new TextEncoder().encode(build(r)).length > FILE_MAX) out.push(["name", `The file is too long: the camera reads up to ${FILE_MAX} bytes. Shorten the source.`]);
+  return out;
+}
+function rules(r) {
+  const out = {};
+  if (r.blue !== "Off" && r.chrome === "Off") out.blue = "No effect now: it needs Color Chrome effect on Weak or Strong.";
+  if (r.size === "Large" && r.grain === "Off") out.size = "No effect now: it needs Grain effect on Weak or Strong.";
+  return out;
+}
+
+// ---- the file ----
+function build(r) {
+  const o = { v: 1, name: cameraName(r.name) }, source = String(r.source ?? "").replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, SOURCE_MAX);
+  if (source) o.author = source;
+  const mono = isMono(r.film);
+  for (const id of ["film", "dr", "wb", "kelvin", "red", "blueShift", "high", "shadow", "color", "sharp", "nr", "chrome", "blue", "grain", "size", "mg", "iso", "ev"]) {
+    if (id === "kelvin" && r.wb !== "Kelvin" || id === "mg" && !mono || id === "color" && mono || r[id] === null) continue;
+    o[FIELDS[id].key] = r[id];
+  }
+  for (const [k, v] of Object.entries(r.extra ?? {})) if (!(k in o)) o[k] = v;
+  return "{\n" + Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n}\n";
+}
+
+// ---- report ----
+// read: taken as written; changed: taken, but look at it; missing: not there, the value shown is the default; no: cannot be in the file
+const report = () => ({ read: [], changed: [], missing: [], no: [] });
+const nearest = (list, n) => list.reduce((a, b) => { const d = Math.abs(b - n) - Math.abs(a - n); return d < 0 || !d && b < a ? b : a; });
+const fold = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+// a number onto the steps the camera has, toward 0; the note says so
+function fit(id, n) {
+  const v = FIELDS[id].values.filter(x => x !== null), by = id === "high" || id === "shadow" ? .5 : 1, lo = v[0], hi = v.at(-1);
+  const cut = Math.trunc(n / by) * by + 0, value = Math.min(hi, Math.max(lo, cut));
+  return { value, note: value === n ? "" : n < lo || n > hi ? `the X-T30 goes from ${signed(lo)} to ${signed(hi)}` : by === 1 ? "whole steps only, so the half step is dropped" : "half steps only" };
+}
+
+const FILM_WORDS = { provia: 0, standard: 0, proviastandard: 0, velvia: 1, vivid: 1, velviavivid: 1, astia: 2, soft: 2, astiasoft: 2, classicchrome: 3, proneghi: 4, pronegh: 4, proneghigh: 4,
+  pronegstd: 5, pronegstandard: 5, pronegs: 5, eterna: 6, eternacinema: 6, cinema: 6, classicnegative: 7, classicneg: 7, classicnega: 7, bleachbypass: 8, eternableachbypass: 8, eternabb: 8,
+  nostalgicneg: 9, nostalgicnegative: 9, nostalgicnega: 9, realaace: 10, reala: 10, sepia: 19, cc: 3, cn: 7, nn: 9 };
+for (const [base, at] of [["acros", 11], ["monochrome", 15], ["mono", 15], ["blackandwhite", 15], ["bw", 15]]) [["", "std", "standard"], ["y", "ye", "yellow"], ["r", "red"], ["g", "green"]].forEach((e, i) => e.forEach(s => { FILM_WORDS[base + s] = at + i; }));
+// Fuji's other films: a line with only this name is a film, and the X-T30 doesn't have it
+function filmOf(text) {
+  const at = FILM_WORDS[fold(text.replace(/&/g, "and").replace(/\b(with|filter|film simulation)\b/gi, ""))];
+  if (at !== undefined) return { value: FILMS[at][0], note: "" };
+  const short = text.replace(/\s*[([].*$/, "").trim(), a = FILM_WORDS[fold(short)];
+  if (short && short !== text && a !== undefined) return { value: FILMS[a][0], note: "the text also says something in brackets" };
+  return null;
+}
+
+// ---- reopening a .JSN ----
+function readFile(text) {
+  let o;
+  text = String(text).replace(/^\ufeff/, "");
+  try { o = JSON.parse(text); } catch { try { o = JSON.parse(text.replace(/([:[,]\s*)\+(?=\d)/g, "$1")); } catch { throw new Error("This isn't a recipe file, or it is damaged."); } }
+  if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("This isn't a recipe file.");
+  if (!Object.values(FIELDS).some(f => f.key in o)) throw new Error("There are no recipe settings in this file.");
+  const r = blank(), rep = report(), known = new Set(["v", "name", "author"]);
+  if ("v" in o && o.v !== 1) rep.changed.push({ id: "", label: "File version", raw: JSON.stringify(o.v), text: "saved as version 1, the only one the camera reads" });
+  if (typeof o.name === "string" && cameraName(o.name)) { r.name = cameraName(o.name); rep[r.name === o.name ? "read" : "changed"].push({ id: "name", label: "Name", raw: o.name, text: r.name }); }
+  else rep.missing.push({ id: "name", label: "Name", text: "write one" });
+  if (typeof o.author === "string") r.source = o.author;
+  for (const [id, f] of Object.entries(FIELDS)) {
+    known.add(f.key);
+    const raw = o[f.key], put = (value, note) => { r[id] = value; rep[note ? "changed" : "read"].push({ id, label: f.label, raw: String(raw), text: show(id, value) + (note ? ": " + note : "") }); };
+    if (raw === undefined) { if (!["iso", "ev", "mg"].includes(id) && !(id === "kelvin" && r.wb !== "Kelvin")) rep.missing.push({ id, label: f.label, text: id === "film" ? "the camera would use PROVIA; choose one" : show(id, f.none) }); continue; }
+    const bad = () => rep.changed.push({ id, label: f.label, raw: typeof raw === "string" ? raw : JSON.stringify(raw), text: `the camera doesn't accept this value; now ${id === "film" ? "not chosen" : show(id, f.none)}` });
+    if (typeof f.values.at(-1) === "number") {
+      if (typeof raw !== "number" || !Number.isFinite(raw)) bad();
+      else if (id === "kelvin") { const v = nearest(KELVINS, raw); put(v, v === raw ? "" : "the nearest the X-T30 has"); }
+      else if (id === "iso") ISOS.includes(raw) ? put(raw, "") : bad();
+      else { const v = fit(id, raw); put(v.value, v.note); }
+    } else if (typeof raw !== "string") bad();
+    else if (id === "film") { const v = filmOf(raw); v && !v.note ? put(v.value, "") : bad(); }
+    else {
+      let v = f.values.find(x => fold(x) === fold(raw)), note = "";
+      if (id === "wb" && fold(raw) === "fine") v = "Daylight";
+      if (id === "wb" && /^auto(white|ambience)priority$/.test(fold(raw))) { v = "Auto"; note = "the X-T30 has only the normal Auto"; }
+      v === undefined ? bad() : put(v, note);
+    }
+  }
+  for (const [k, v] of Object.entries(o)) if (!known.has(k)) {
+    const set = !(v === 0 || typeof v === "string" && fold(v) === "off");
+    if (k === "clarity" || k === "d_range_priority") { if (set) rep.no.push({ label: k === "clarity" ? "Clarity" : "D-Range Priority", raw: String(v), text: "the X-T30 doesn't have it; left in the file, ignored by the camera" }); }
+    else rep.no.push({ label: k, raw: "", text: "kept in the file, but the camera doesn't use it" });
+    if (/^[\w-]{1,31}$/.test(k)) r.extra[k] = v;
+  }
+  return { recipe: r, report: rep };
+}
+
+// ---- reading pasted text ----
+const LABELS = Object.entries({
+  film: "film simulation( mode)?|film sim|simulation|base film|film", size: "grain (effect )?size|size", grain: "grain effect|grain roughness|roughness|grain",
+  blue: "colou?r chrome (effect )?(fx )?blue|col\\.? ?chr\\.? (fx )?blue|chrome (fx )?blue|cc ?fx( blue)?|fx blue|blue fx|ccb", chromefx: "colou?r chrome fx", chrome: "colou?r chrome effect|colou?r chrome|col\\.? ?chr\\.? effect|chrome effect|cce|cc(?= *[:=|\\t])",
+  shift: "white balance shift|wb shift|wb fine[- ]tun(e|ing)|shift", wb: "white balance|wb", kelvin: "colou?r temperature|kelvin|temperature",
+  drp: "d[- ]?range priority|dynamic range priority|dr[- ]?p(riority)?", dr: "dynamic range|d[- ]?range|dr(?= *[:=|])",
+  curve: "tone curve|tone", high: "highlights?( tone)?|h[- ]tone|h(?= ?[:=]? ?[+-] ?\\d)", shadow: "shadows?( tone)?|s[- ]tone|s(?= ?[:=]? ?[+-] ?\\d)",
+  mono: "monochromatic colou?r|mono(chrome)? colou?r|toning|b ?& ?w adj(ustment|\\.)?", color: "colou?r(?! *(temp|space|chrome|profile))", sharp: "sharpness|sharpening|sharp",
+  nr: "high iso (nr|noise reduction)|iso n\\.? ?r\\.?|noise reduction|nr", clarity: "clarity", iso: "iso( sensitivity)?", ev: "exposure comp(ensation|\\.)?|exp\\.? comp\\.?|ev comp(ensation|\\.)?|exposure",
+  name: "recipe (name|settings)|recipe|name|title", skin: "smooth skin( effect)?", lenr: "long exposure (nr|noise reduction)", space: "colou?r space",
+}).map(([id, words]) => [id, new RegExp(`^(?:${words})(?![a-z0-9])`, "i")]);
+const NOT_HERE = { clarity: ["Clarity", "the X-T30 doesn't have it"], drp: ["D-Range Priority", "the X-T30 doesn't have it: Dynamic range is the setting to use"], skin: ["Smooth Skin Effect", "the X-T30 doesn't have it"],
+  lenr: ["Long exposure NR", "not part of a recipe file: set it on the camera"], space: ["Color space", "not part of a recipe file: set it on the camera"] };
+const VALUE = /^(?:[+-]? ?\d|off\b|on\b|weak\b|strong\b|small\b|large\b|auto\b|dr ?-?\d|dr-?auto)/i;
+const WB_VALUE = /^\(?(auto|awb|daylight|fine|shade|fluor|incand|tungsten|underwater|kelvin|custom|\d{4,5})/i;
+const labelAt = s => { let best = null; for (const [id, re] of LABELS) { const m = re.exec(s); if (m && (!best || m[0].length > best.len)) best = { id, len: m[0].length }; } return best; };
+
+// "Highlight: +1, Shadow: -1" -> one piece each. A new piece starts at a label with a value after it.
+function pieces(line) {
+  const out = [], starts = [0];
+  for (let i = 1; i < line.length; i++) {
+    if (!/[a-z]/i.test(line[i]) || /[a-z0-9]/i.test(line[i - 1])) continue;
+    const l = labelAt(line.slice(i)); if (!l || starts.at(-1) + (labelAt(line.slice(starts.at(-1)))?.len ?? 0) > i) continue;
+    const before = line.slice(0, i), after = line.slice(i + l.len), listed = /[,;|/•·.]\s*$/.test(before) || /\t\s*$/.test(before);
+    const colon = /^\s*[:=|]/.test(after), value = (l.id === "wb" ? WB_VALUE : VALUE).test(after.trim());
+    if (l.id === "iso" ? listed && colon : ["shift", "size", "kelvin", "name", "film"].includes(l.id) ? colon : listed && (colon || value) || colon || /^\s*[+-] ?\d|^\s+\d/.test(after)) starts.push(i);
+  }
+  starts.forEach((s, i) => out.push(line.slice(s, starts[i + 1] ?? line.length).replace(/[\s,;|/•·]+$/, "").trim()));
+  return out.filter(Boolean).flatMap(p => labelAt(p) || filmOf(p) ? [p] : p.split(/\s*[,;|•·]\s*|\s+\/\s+/)).filter(Boolean);   // "Classic Chrome, DR200"
+}
+const FRACTION = { "½": " 1/2", "⅓": " 1/3", "⅔": " 2/3" };
+const tidy = s => String(s).replace(/\r\n?/g, "\n").replace(/[½⅓⅔]/g, c => FRACTION[c]).replace(/[\u2010-\u2015\u2212\ufe63\uff0d]/g, "-").replace(/[\uff0b\ufe62]/g, "+").replace(/\uff1a/g, ":").replace(/[\u00a0\u2000-\u200a\u202f]/g, " ").replace(/[\u200b-\u200d\u2060\ufeff\ufe0f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/±/g, "");
+// the number a value starts with; more: the text goes on with another number or an alternative
+function numberIn(s) {
+  const m = /^\(?\s*([+-]?) ?(\d+(?:[.,]\d+)?)(?![\d/]| ?\/ ?\d| \d\/)/.exec(s);
+  if (!m) return null;
+  const rest = s.slice(m[0].length);
+  return { n: (m[1] === "-" ? -1 : 1) * parseFloat(m[2].replace(",", ".")) + 0, more: /\d|\bor\b|\bto\b/i.test(rest) };
+}
+const level = s => { const all = [...s.matchAll(/\b(off|weak|strong|none)\b/gi)].map(m => m[1].toLowerCase()); return all.length ? { value: { off: "Off", none: "Off", weak: "Weak", strong: "Strong" }[all[0]], more: new Set(all).size > 1 } : null; };
+function shiftIn(s) { // red and blue, in either order: "+2 Red & -5 Blue", "R: +2, B: -5"
+  const N = "([+-]?) ?(\\d+(?:\\.\\d+)?)", get = w => {
+    const before = [...s.matchAll(new RegExp(`${N} ?(?:${w})(?![a-z])`, "gi"))], after = [...s.matchAll(new RegExp(`(?:^|[^a-z])(?:${w}) ?[:=]? ?${N}`, "gi"))];
+    return [before, after].map(l => l.length ? { n: (l[0][1] === "-" ? -1 : 1) * l[0][2] + 0, at: l[0].index } : null);
+  };
+  const R = get("red|r"), B = get("blue|b"), first = /(?:^|[^a-z])(red|r|blue|b)(?![a-z])/i.exec(s), num = /[+-]? ?\d/.exec(s.replace(/\d{4,5} ?k?/i, m => " ".repeat(m.length)));
+  const k = first && num && num.index < first.index + first[0].length ? 0 : 1;      // number first or letter first, the same for both
+  return { red: R[k], blue: B[k], numbers: !!num };
+}
+function evIn(s) {
+  const m = /^([+-]?) ?(?:(\d+)(?!\d| ?\/))?(?:[.,](\d+))?(?:[ +]*([12]) ?\/ ?3)?/.exec(s);
+  if (!m || !m[2] && !m[4]) return null;
+  let v = (+(m[2] ?? 0)) * 3 + +(m[4] ?? 0);
+  if (m[3]) { const f = { 0: 0, 3: 1, 33: 1, 7: 2, 6: 2, 66: 2, 67: 2 }[m[3]]; if (f === undefined) return null; v += f; }
+  const rest = s.slice(m[0].length);
+  return /^\d|^ ?\//.test(rest) ? null : { value: (m[1] === "-" ? -v : v) + 0, more: /\d|\bto\b|\bor\b/i.test(rest) };
+}
+
+// headings of a table, never the recipe's name
+const HEADING = /^(?:(?:the |my )?(?:recipe |camera |film |image )?(?:look|settings?|details?|parameters?|values?)(?:\s*[|\t/]\s*values?)?|tone|colou?r|texture|exposure|film ?(?:&|and) ?effects|colou?r ?(?:&|and) ?tone|image quality|base)$/i;
+// Italian, German, French and Spanish: the start of the line in English, then its value
+const WORLD = [
+  ["Name", "impostazioni (?:della )?ricetta|rezepteinstellungen|reglages de la recette|ajustes de la receta|nome|nom|nombre"],
+  ["Film Simulation", "simulazione (?:della )?pellicola|simulazione film|filmsimulation|simulation de film|simulacion de pelicula"],
+  ["D-Range Priority", "priorita (?:dr|d-range|gamma dinamica)|d-?bereich-?prioritat|dr-?prioritat|priorite (?:dr|plage d(?:ynamique|\\.)?)|prioridad (?:dr|rango d(?:inamico|\\.)?)"],
+  ["Dynamic Range", "gamma dinamica|dynamikbereich|plage dynamique|rango dinamico"],
+  ["Highlight", "alte luci|luci|tono alte luci|lichter|hautes lumieres|altas luces|luces"], ["Shadow", "ombre|tono ombre|schatten|ombres|sombras"],
+  ["Sharpness", "nitidezza|scharfe|nettete|nitidez"], ["Noise Reduction", "riduzione (?:del )?(?:rumore|disturbo)|(?:rausch|rauschen)reduzierung|rauschunterdruckung|reduction du bruit|reduccion de(?:l)? ruido"],
+  ["Clarity", "chiarezza|klarheit|clarte|claridad"], ["Grain Size", "dimension[ei] (?:della )?grana|korn(?:ungs)?gro(?:ss|b)e|taille du grain|tamano del grano"],
+  ["Grain Effect", "effetto grana|grana|kornungseffekt|kornung|effet (?:de )?grain|efecto (?:de )?grano"],
+  ["Color Chrome FX Blue", "(?:effetto )?color chrome fx (?:blu|blau|bleu|azul)|(?:effetto|effet|efecto) color chrome (?:blu|bleu|azul)"], ["Color Chrome Effect", "effetto color chrome|color chrome-?effekt|color chrome effekt|effet color chrome|efecto color chrome"],
+  ["Monochromatic Color", "colore monocromatico|monochrome farbe|couleur monochrom(?:e|atique)|color monocromatico"], ["Color", "colore|farbe|couleur"],
+  ["WB Shift", "spost(?:amento|\\.)? (?:wb|bb|bil\\.? bianco)|(?:wb|weissabgleich)-?verschiebung|decalage (?:bb|wb|balance des blancs)|desplaz(?:amiento|\\.)? (?:de )?(?:bb|wb)"],
+  ["White Balance", "bilanciamento (?:del )?bianco|bil\\.? bianco|wei(?:ss|b)abgleich|balance des blancs|balance de(?:l)? blancos?"],
+  ["Exposure Compensation", "comp(?:ensazione|\\.)? (?:dell')?(?:esposizione|esp\\.)|belichtungskorrektur|correction d'exposition|compensacion de (?:la )?exposicion"],
+].map(([en, words]) => [en, new RegExp(`^(?:${words})(?![a-z0-9])`, "i")]);
+const WORLD_VALUES = [["Weak", "debole|schwach|faible|debil"], ["Strong", "forte?|stark|fuerte"], ["Off", "spento|disattivat[oa]|nessun[oa]?|aus|desactive|non|desactivado|no"], ["Small", "piccol[oa]|klein|petite?|pequen[oa]"], ["Large", "grande?s?|grosso|gro(?:ss|b)|gran"],
+  ["Fluorescent", "fluorescente|leuchtstofflampe|luce fluorescente|luz fluorescente"], ["Daylight", "luce (?:diurna|del giorno|solare)|tageslicht|lumiere du jour|luz (?:de dia|diurna|solar|del dia)"], ["Shade", "ombra|schatten|ombre|sombra"],
+  ["Incandescent", "incandescenza|incandescente|gluhlampe|kunstlicht|tungsteno"], ["Underwater", "subacquea|unterwasser|sous-marine?|submarin[oa]|subacuatic[oa]"], ["Auto", "automatic[oa]|automatisch|automatique"],
+  ["Red", "ross[oa]|rot|rouge|roj[oa]"], ["Blue", "blu|blau|bleu|azul"], ["Yellow", "giallo|gelb|jaune|amarillo"], ["Green", "verde|grun|vert"], ["up to", "fino a|bis|jusqu'a|hasta"]].map(([en, words]) => [en, new RegExp(`(^|[^a-z])(?:${words})(?![a-z])`, "gi")]);
+function english(text) {
+  let open = false;                                          // the label was alone: its value is on the next line
+  return text.split("\n").map(line => {
+    const flat = plain(line.replace(/\t/g, "\u0001").replace(/ß/g, "ss")).replace(/\u0001/g, "\t").replace(/^[^a-z0-9+-]+/i, "").trim();
+    let rest = null, label = "";
+    for (const [en, re] of WORLD) { const m = re.exec(flat); if (m) { label = en; rest = flat.slice(m[0].length); break; } }
+    if (rest === null) { if (!open || !flat) return line; rest = flat; }
+    open = !!label && !rest.replace(/[:=|\s]/g, "");
+    for (const [en, re] of WORLD_VALUES) rest = rest.replace(re, "$1" + en);
+    return label + rest;
+  }).join("\n")
+    .replace(/^([ \t*•-]*)([A-Za-z]+)(?=[ \t]*[:=])/gm, (m, a, w) => a + w.replace(/([a-z])(?=[A-Z])/g, "$1 ").replace(/([A-Z]{2,}|^D)(?=[A-Z][a-z])/g, "$1 "))   // "FilmSimulation = "
+    .replace(/(^|[^a-z])(minus|plus) +(?=\d)/gi, (m, a, w) => a + (/^m/i.test(w) ? "-" : "+"));
+}
+
+function readText(input, start = {}) {
+  const all = english(tidy(input).slice(0, 200000)), r = Object.assign(blank(), start), rep = report(), found = {}, clash = new Set(), lines = all.split("\n").map(l => l.replace(/^\s*\(?\d{1,2}[.)]\s+(?=[a-z])/i, "").replace(/^[\s*•·▪►>#-]+(?=[a-z])/i, "").replace(/\*\*|__/g, "").trim()).filter(Boolean);
+  const take = (id, value, raw, note = "") => {
+    if (id in found) { if (found[id].value !== value && !clash.has(id)) { clash.add(id); rep.changed.push({ id, label: FIELDS[id].label, raw, text: `found more than once; kept the first, ${show(id, found[id].value)}. Is there more than one recipe in the text?` }); } return; }
+    found[id] = { value }; r[id] = value;
+    rep[note ? "changed" : "read"].push({ id, label: FIELDS[id].label, raw, text: show(id, value) + (note ? ": " + note : "") });
+  };
+  const said = new Set(), no = (label, raw, text) => { if (!said.has(label + raw)) { said.add(label + raw); rep.no.push({ label, raw, text }); } };
+  const unread = (id, raw, text = "this value can't be read; choose it yourself") => { if (!(id in found) && !rep.changed.some(e => e.id === id)) rep.changed.push({ id, label: FIELDS[id].label, raw, text }); };
+  const number = (id, s, raw, odd) => { const v = numberIn(s); if (!v) return unread(id, raw); const f = fit(id, v.n); take(id, f.value, raw, [f.note, v.more && "the text gives more than one value, this is the first", odd && "is that a minus or a dash?"].filter(Boolean).join("; ")); };
+  const shift = (s, raw) => {
+    const v = shiftIn(s);
+    for (const [id, x] of [["red", v.red], ["blueShift", v.blue]]) if (x) { const f = fit(id, x.n); take(id, f.value, raw, f.note); } else if (v.numbers) unread(id, raw);
+  };
+  const kelvin = (s, raw) => {
+    const m = /(\d{4,5}) ?(?:k\b|kelvin)?/i.exec(s); if (!m) return false;
+    const v = nearest(KELVINS, +m[1]); take("wb", "Kelvin", raw); take("kelvin", v, raw, v === +m[1] ? "" : `the nearest the X-T30 has to ${m[1]} K`); return true;
+  };
+  const setting = (id, s, raw, odd) => {
+    switch (id) {
+      case "film": { const v = filmOf(s); if (v) take("film", v.value, raw, v.note); else if (!found.film) { no("Film simulation", raw, "this film isn't on the X-T30 or in the mod: choose another one"); } break; }
+      case "grain": { const v = level(s), z = /\b(small|large)\b/i.exec(s); if (v) take("grain", v.value, raw, v.more ? "the text gives more than one value, this is the first" : ""); else unread("grain", raw); if (z) take("size", z[1].toLowerCase() === "large" ? "Large" : "Small", raw, /small.*large|large.*small/i.test(s) ? "the text gives both sizes, this is the first" : ""); break; }
+      case "size": { const z = /\b(small|large)\b/i.exec(s); if (z) take("size", z[1].toLowerCase() === "large" ? "Large" : "Small", raw); else if (!/off|n\/?a/i.test(s)) unread("size", raw); break; }
+      case "chromefx": { const both = /chr(ome|\.)?( effect)?( fx)? blue|fx blue|blue fx/i.test(all); setting(both ? "chrome" : "blue", s, raw); if (!both) rep.changed.push({ id: "blue", label: FIELDS.blue.label, raw, text: "“Color Chrome FX” can mean either effect: check Color Chrome too" }); break; }
+      case "chrome": case "blue": { const v = level(s); if (v) take(id, v.value, raw, v.more ? "the text gives more than one value, this is the first" : ""); else unread(id, raw); break; }
+      case "wb": {
+        const f = s.toLowerCase(), one = [[/auto.{0,4}(white|ambien)/, "Auto", "the X-T30 has only the normal Auto"], [/^\(?(auto|awb)\b/, "Auto"], [/^\(?(daylight|fine|sunny|direct sun)/, "Daylight"], [/^\(?(shade)/, "Shade"],
+          [/^\(?(incandescent|tungsten)/, "Incandescent"], [/^\(?underwater/, "Underwater"]].find(([re]) => re.test(f)), fl = /^\(?(?:fluorescent|fl)(?: light)?[ -]*([123])\b/.exec(f);
+        const temp = !one && !fl && (/^\(?(kelvin|colou?r temp|temp|\d{4,5} ?k?\b)/.test(f));
+        if (one) take("wb", one[1], raw, one[2]); else if (fl) take("wb", "Fluorescent " + fl[1], raw);
+        else if (temp) { if (!kelvin(s, raw)) take("wb", "Kelvin", raw); }
+        else if (!/^[+-]? ?\d|^r(ed)?\b/.test(f)) unread("wb", raw, /^\(?cloud/.test(f) ? "the X-T30 doesn't have Cloudy: Shade is the closest" : /custom/.test(f) ? "a custom white balance can't be in a recipe file; choose another one" : /^\(?fl/.test(f) ? "the X-T30 has Fluorescent 1, 2 and 3: choose one" : undefined);
+        shift(s.replace(/fluorescent(?: light)?[ -]*[123]|\bfl[ -]*[123]/i, "").replace(/\d{4,5} ?k?/i, ""), raw); break;
+      }
+      case "shift": shift(s, raw); break;
+      case "kelvin": kelvin(s, raw) || unread("kelvin", raw); break;
+      case "dr": { const all = [...new Set([...s.matchAll(/(?:^|\D)(100|200|400)(?!\d)|\bauto|dr-?auto/gi)].map(m => m[1] ? "DR" + m[1] : "DR-Auto"))]; if (all.length) take("dr", all[0], raw, all.length > 1 ? "the text gives more than one value, this is the first" : ""); else if (/priority|dr-?p/i.test(s)) no("D-Range Priority", raw, NOT_HERE.drp[1]); else unread("dr", raw); break; }
+      case "high": case "shadow": case "color": case "sharp": case "nr": if (id === "color" && /^n\/?a|^-+$|^none/i.test(s)) break; number(id, s, raw, odd); break;
+      case "curve": { const h = /\bh(?:ighlights?)?\b ?[:=]? ?([+-]? ?\d+(?:\.\d+)?)/i.exec(s), d = /\bs(?:hadows?)?\b ?[:=]? ?([+-]? ?\d+(?:\.\d+)?)/i.exec(s); if (h) number("high", h[1], raw); if (d) number("shadow", d[1], raw); if (!h && !d && numberIn(s)?.n) no("Warm / cool toning", raw, "can't be in the file: set it on the camera, in the I.Q. menu"); break; }
+      case "mono": {
+        const N = "[:=]? ?([+-]? ?\\d+)", wc = new RegExp(`\\b(?:wc|warm ?[/-]? ?cool)\\b ?${N}`, "i").exec(s), mg = new RegExp(`\\b(?:mg|magenta ?[/-]? ?green)\\b ?${N}`, "i").exec(s);
+        if (mg) number("mg", mg[1], raw);
+        if (wc ? numberIn(wc[1]).n : !mg && numberIn(s)?.n !== 0 && !/^off/i.test(s)) no("Warm / cool toning", raw, "can't be in the file: set it on the camera, in the I.Q. menu"); break;
+      }
+      case "iso": { const n = /^(?:iso ?)?(\d{2,5})(?!\d)/i.exec(s), a = /^auto ?-?([123])\b/i.exec(s), more = n && /\d|\bto\b|\bor\b|\bup\b|\bmax/i.test(s.slice(n[0].length));
+        if (a) take("iso", -a[1], raw); else if (n && !more && ISOS.includes(+n[1])) take("iso", +n[1], raw); else no("ISO", raw, "this version of the mod doesn't set it: set it on the camera"); break; }
+      case "ev": { const v = evIn(s); if (v && !v.more && Math.abs(v.value) <= 15) take("ev", v.value, raw); else no("Exposure compensation", raw, v?.more ? "a range, so nothing was chosen: use the camera's dial" : "can't be read: use the camera's dial"); break; }
+      case "name": if (!r.name) { r.name = cameraName(s); if (r.name) rep[r.name === s ? "read" : "changed"].push({ id: "name", label: "Name", raw: s, text: r.name + (r.name === s ? "" : ": as the camera can show it") }); } break;
+      default: { const [label, why] = NOT_HERE[id]; if (!/^(off|none|0)\b(?! ?\/)/i.test(s) && !/^[+-]?0$/.test(s)) no(label, raw, why); }
+    }
+  };
+  let title = null;
+  for (let i = 0; i < lines.length; i++) for (const piece of pieces(lines[i])) {
+    const l = labelAt(piece);
+    if (!l) {
+      const v = piece.length < 45 && !found.film && filmOf(piece);
+      const dr = /^dr ?-?(100|200|400|auto)$/i.test(piece) && !found.dr, other = /^([a-z][\w .&/'-]{1,28}?) ?[:|=]\s*(.{1,60})$/i.exec(piece);
+      if (v) take("film", v.value, piece, v.note); else if (dr) setting("dr", piece, piece);
+      else if (other && !/https?$/i.test(other[1]) && Object.keys(found).length && rep.no.length < 12) no(other[1], other[2], "not a setting this page knows, so it was left out");
+      else if (title === null && i < 3 && !HEADING.test(piece) && !Object.keys(found).length && piece.length <= 60 && !/^https?:/i.test(piece)) title = pieces(lines[i]).some(labelAt) ? piece : lines[i].slice(0, 60);
+      continue;
+    }
+    let rest = piece.slice(l.len), odd = false;
+    const sep = /^\s*(?:\([^)]*\)\s*)?[:=|\t]\s*/.exec(rest);
+    if (sep) rest = rest.slice(sep[0].length).replace(/^[:=|\s]+/, "");
+    else if (/^\s+-\s+/.test(rest)) { odd = /^\s+-\s+\d/.test(rest); rest = rest.replace(/^\s+-\s+/, ""); }
+    else if (!rest.trim()) {                                   // the value is on the next line, as in a copied table
+      if (i + 1 < lines.length && pieces(lines[i])[0] === piece && !labelAt(lines[i + 1])) { rest = lines[i + 1]; setting(l.id, rest, piece + ": " + rest); i++; break; }
+      if (filmOf(piece)) take("film", filmOf(piece).value, piece); continue;
+    } else {
+      rest = rest.trim();
+      const whole = !found.film && filmOf(piece); if (whole) { take("film", whole.value, piece); continue; }
+      if (l.id === "name") { if (title === null && !i) title = lines[0].slice(0, 60); continue; }
+      if (l.id === "film" ? !filmOf(rest) : l.id === "wb" ? !WB_VALUE.test(rest) : l.id === "shift" ? !/\d/.test(rest) : l.id === "curve" || l.id === "mono" ? !/\d/.test(rest) : l.id === "kelvin" ? !/^\d{4,5}/.test(rest) : !VALUE.test(rest)) { if (title === null && !i && piece.length <= 40 && !HEADING.test(piece)) title = piece; continue; }   // a sentence, not a setting
+    }
+    rest = rest.trim();
+    if (rest) setting(l.id, rest, piece, odd);
+  }
+  if (!Object.keys(found).length && !rep.no.length) throw new Error("No recipe settings found in this text. Copy the list of settings, one per line if you can, such as “Film Simulation: Classic Chrome”.");
+  if (!r.name && title) { r.name = cameraName(title); if (r.name) rep.changed.push({ id: "name", label: "Name", raw: title, text: r.name + ": taken from the first line" }); }
+  if (!r.name) rep.missing.push({ id: "name", label: "Name", text: "write one" });
+  for (const [id, f] of Object.entries(FIELDS)) {
+    if (id in found || ["iso", "ev"].includes(id) || rep.changed.some(e => e.id === id)) continue;
+    if (id === "kelvin" && r.wb !== "Kelvin" || id === "mg" && !isMono(r.film) || id === "color" && isMono(r.film) || id === "size" && r.grain === "Off") continue;
+    rep.missing.push({ id, label: f.label, text: id === "film" ? "choose one" : show(id, f.none) });
+  }
+  return { recipe: r, report: rep };
+}
+
+// ---- links ----
+// film.recipes answers other pages through its own public API. The others don't, or don't allow it: the person copies the text.
+const ASK = "Open it, copy the list of settings and paste it here instead of the link.";
+function linkOf(input) {
+  const s = String(input).trim();
+  if (/\s/.test(s) || !/^(https?:\/\/|www\.)|^[\w-]+(\.[\w-]+)+\//i.test(s)) return null;
+  let u; try { u = new URL(/^https?:/i.test(s) ? s : "https://" + s); } catch { return null; }
+  const host = u.hostname.replace(/^www\./, ""), path = u.pathname.replace(/\/+$/, ""), source = (host + path).slice(0, SOURCE_MAX), url = u.protocol + "//" + u.host + u.pathname + u.search;
+  if (host === "film.recipes") {
+    const slug = path.split("/").at(-1);
+    if (/^[\w%-]+$/.test(slug)) return { url, source, api: "https://film.recipes/wp-json/wp/v2/posts?_fields=title,content&slug=" + encodeURIComponent(decodeURIComponent(slug)) };
+    return { url, source, why: "This is the site's front page. Open one recipe and use its link, or paste its settings." };
+  }
+  if (host === "fujixweekly.com") return { url, source, why: "Fuji X Weekly doesn't let other pages read its recipes. " + ASK };
+  if (host === "filmsimrecipes.com") return { url, source, why: "This site's terms don't allow other tools to read its pages. " + ASK };
+  return { url, source, why: "Browsers don't let this page read that site. " + ASK };
+}
+
+
+
+const $ = id => document.getElementById(id), el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null)); return e; };
+const icon = (id, size, name = "") => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); for (const [k, v] of Object.entries({ width: size, height: size, class: name, "aria-hidden": "true" })) s.setAttribute(k, v); u.setAttribute("href", "#" + id); s.append(u); return s; };
+const nice = s => s.replace(/X-T30( I+)?/g, (_, n) => "X\u2060-\u2060T30" + (n ? "\u00a0" + n.trim() : ""));      // never broken at its hyphen
+for (let w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n; (n = w.nextNode());) if (n.data.includes("X-T30") && n.parentNode.localName !== "script") n.data = nice(n.data);
+
+let recipe = blank(), marks = {}, ownFile = "", imported = false, busy = false, turn = 0;
+const GROUPS = [["Film", ["film", "grain", "size", "chrome", "blue"]], ["White balance", ["wb", "kelvin", "red", "blueShift"]], ["Tone and detail", ["dr", "high", "shadow", "color", "sharp", "nr", "mg"]], ["Reminders", ["iso", "ev"]]];
+const HINTS = { size: "Needs Grain effect on Weak or Strong", blue: "Needs Color Chrome effect on Weak or Strong", iso: "Not set by this version of the mod", ev: "Not set by the mod: turn the dial" };
+const input = {}, hint = {};
+const field = (id, label, control, text, wide) => { control.id = "x-" + id; hint[id] = el("small", { id: "h-" + id }); control.setAttribute("aria-describedby", "h-" + id); input[id] = control; return el("div", { className: "f" + (wide ? " wide" : "") }, el("label", { htmlFor: control.id, textContent: label }), control, hint[id]); };
+const names = el("fieldset", {}, el("legend", { textContent: "Name" }), el("div", { className: "grid" },
+  field("name", "Name on the camera", el("input", { type: "text", maxLength: 60, spellcheck: false }), "", true),
+  field("source", "Source or author (optional)", el("input", { type: "text", maxLength: SOURCE_MAX, spellcheck: false }), "", true)));
+$("form").append(names, ...GROUPS.map(([title, ids]) => el("fieldset", {}, el("legend", { textContent: title }), el("div", { className: "grid" }, ...ids.map(id => {
+  const f = FIELDS[id], s = el("select"), option = v => el("option", { value: JSON.stringify(v), textContent: show(id, v) });
+  if (id === "film") s.append(el("option", { value: '""', textContent: "Choose a film" }), ...[["On the X-T30", FILMS.filter(x => !ADDED.includes(x[0]))], ["Added by the mod", FILMS.filter(x => ADDED.includes(x[0]))]].map(([label, l]) => { const g = el("optgroup", {}, ...l.map(x => option(x[0]))); g.label = nice(label); return g; }));
+  else s.append(...(typeof f.values.at(-1) === "number" && !["kelvin", "iso"].includes(id) ? [...f.values.filter(v => v === null), ...f.values.filter(v => v !== null).reverse()] : f.values).map(option));   // the highest first, as on the camera
+  return field(id, f.label, s, "", ["film", "wb", "kelvin", "dr"].includes(id));
+})))));
+
+const text = () => build(recipe), file = () => fileName(ownFile || recipe.name);
+let address = "", lastText = "";
+function draw() {
+  for (const id of Object.keys(FIELDS)) input[id].value = JSON.stringify(recipe[id]);
+  for (const id of ["name", "source"]) if (document.activeElement !== input[id]) input[id].value = recipe[id];
+  const mono = isMono(recipe.film), off = { kelvin: recipe.wb !== "Kelvin", mg: !mono, color: mono }, warn = rules(recipe);
+  for (const id of Object.keys(input)) {
+    if (id in off) input[id].parentNode.hidden = off[id];
+    const w = warn[id] ?? marks[id];
+    hint[id].textContent = w ?? HINTS[id] ?? ""; hint[id].className = w ? "look" : ""; input[id].parentNode.classList.toggle("mark", !!w);
+  }
+  const n = cameraName(recipe.name), left = NAME_MAX - n.length;
+  hint.name.textContent = marks.name ?? (n && n !== recipe.name.trim() ? `The camera will show: ${n.toUpperCase()}` : `Up to ${NAME_MAX} characters, shown in capitals` + (n && left < 8 ? `. ${left} left` : ""));
+  hint.source.textContent = "Kept in the file, not shown on the camera";
+  const wrong = problems(recipe), wait = !wrong.length && imported && !$("checked").checked;
+  $("title").textContent = n || "Your recipe"; $("say").textContent = recipe.film ? [show("film", recipe.film), recipe.dr, show("wb", recipe.wb === "Kelvin" ? recipe.kelvin + " K" : recipe.wb)].join(", ") : "No film simulation yet";
+  if (document.activeElement !== $("fname")) $("fname").value = file().slice(0, -4);
+  $("tick").hidden = !imported;
+  $("stop").textContent = wrong.length ? wrong[0][1] : wait ? "Tick the box when you have checked them." : "";
+  const t = text(), s = $("save"); $("file-text").textContent = t;
+  if (t + file() !== lastText) { $("saved").replaceChildren(); lastText = t + file(); }
+  s.setAttribute("aria-disabled", String(!!(wrong.length || wait)));
+  if (wrong.length || wait) { s.removeAttribute("href"); s.removeAttribute("download"); address = ""; }
+  else if (address !== lastText) { // octet-stream: with application/json some browsers change .JSN into .json
+    s.href = URL.createObjectURL(new Blob([t], { type: "application/octet-stream" })); s.download = file(); address = lastText;
+  }
+}
+const say = (kind, ...what) => $("said").replaceChildren(el("div", { className: "note" }, kind && icon(...kind), el("span", {}, ...what)));
+const GOOD = ["ok", 22, "good"], BAD = ["no", 22, "bad"], LOOK = ["look", 22, "look"];
+
+function load({ recipe: r, report }, from) {
+  recipe = r; imported = true; $("checked").checked = false; marks = {};
+  for (const e of report.missing) if (e.id) marks[e.id] = e.id === "name" ? "Not found: write one" : e.id === "film" ? "Not found: choose one" : "Not found: this is only the starting value";
+  for (const e of report.changed) if (e.id) marks[e.id] = "Check this: " + nice(e.text.replace(/^.*?: (?=[a-z])/, ""));
+  if (!recipe.film && !marks.film) marks.film = "Not on this camera: choose another one";
+  const group = (list, title, ic, missing, closed) => list.length ? el("div", { className: "rep" }, ...((h, ul) => closed ? [el("details", {}, el("summary", {}, h, icon("down", 20)), ul)] : [h, ul])(el("h3", {}, icon(...ic), title), el("ul", {}, ...list.map(e => el("li", {}, el("b", { textContent: e.label }), e.text ? `: ${nice(e.text)}` : "", missing && e.id !== "name" && e.id !== "film" ? " (starting value)" : "", e.raw ? el("small", { textContent: `In the original: ${e.raw}` }) : null))))) : null;
+  $("report").replaceChildren(...[group(report.changed, "Check these", LOOK), group(report.no, "Can't be used on the camera", ["no", 20, "bad"]), group(report.missing, "Not found, so not chosen for you", ["dash", 20, "look"], true), group(report.read, `Read as written: ${report.read.length}`, ["ok", 20, "good"], false, true)].filter(Boolean));
+  const c = report.changed.length, m = report.missing.length, u = report.no.length;
+  say(c || m || u ? LOOK : GOOD, el("b", { textContent: `${from}: ${report.read.length} read as written` }), `${c ? `, ${c} to check` : ""}${m ? `, ${m} not found` : ""}${u ? `, ${u} can't be used` : ""}. Compare them with the original before you save.`);
+  draw(); $("said").focus({ preventScroll: true }); $("said").scrollIntoView({ block: "nearest" });
+}
+const fail = e => { $("report").replaceChildren(); say(BAD, e.message ?? String(e)); $("said").focus({ preventScroll: true }); };
+
+// the public API of film.recipes: the title and the settings table of one page, nothing else is kept
+async function readLink(link) {
+  const me = ++turn, stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
+  busy = true; $("read").disabled = true; $("report").replaceChildren(); say(null, "Asking film.recipes for this page…");
+  const paste = " Open it, copy the settings and paste them here instead.";
+  try {
+    let list;
+    try { const a = await fetch(link.api, { credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: stop.signal }); if (!a.ok) throw 0; list = await a.json(); }
+    catch { throw new Error("film.recipes didn't answer." + paste); }
+    if (me !== turn) return;
+    if (!Array.isArray(list) || !list.length) throw new Error("film.recipes has no recipe at this link." + paste);
+    const read = html => new DOMParser().parseFromString(String(html ?? ""), "text/html"), page = read(list[0].content?.rendered), title = read(list[0].title?.rendered).body.textContent.trim();
+    const tables = [...page.querySelectorAll("table")].map(b => [...b.rows].map(r => [...r.cells].map(c => c.textContent.trim().replace(/\s+/g, " ")).join("\t")).join("\n")).filter(s => /film simulation/i.test(s));
+    if (!tables.length) throw new Error("There is no list of settings this page can read at that link." + paste);
+    const x = readText(tables[0], { name: cameraName(title.replace(/\s*[-–|:]?\s*(fujifilm )?film recipe$/i, "")), source: link.source });
+    if (x.recipe.name) x.report.missing = x.report.missing.filter(e => e.id !== "name"), x.report.changed.unshift({ id: "name", label: "Name", raw: title, text: x.recipe.name + ": taken from the page's title" });
+    if (tables.length > 1) x.report.changed.unshift({ id: "", label: "More than one recipe on that page", raw: "", text: "only the first was read" });
+    ownFile = ""; load(x, "film.recipes");
+  } catch (e) { if (me === turn) fail(e); } finally { clearTimeout(t); if (me === turn) { busy = false; $("read").disabled = false; } }
+}
+function read() {
+  if (busy) return;
+  const s = $("paste").value.trim();
+  if (!s) { fail("Paste the settings first, or choose them yourself below."); return $("paste").focus(); }
+  const link = linkOf(s);
+  if (link?.api) return readLink(link);
+  if (link) {
+    recipe.source = link.source; pending = link.source; $("report").replaceChildren(); draw();
+    say(LOOK, link.why + " ", el("a", { href: link.url, target: "_blank", rel: "noopener noreferrer", textContent: "Open the page" }), " (new tab)");
+    return $("paste").select();
+  }
+  try { const x = s.startsWith("{") ? readFile(s) : readText(s, { source: pending }); ownFile = ""; load(x, "Your text"); pending = ""; } catch (e) { fail(e); }
+}
+let pending = "";      // the link whose text the person went to copy
+async function open(f) {
+  if (busy || !f) return;
+  try {
+    if (f.size > 65536) throw new Error("This isn't a recipe file: it is too big.");
+    const x = readFile(await f.text()), stem = f.name.replace(/\.[^.]*$/, "").toUpperCase();
+    ownFile = /^[A-Z0-9_-]{1,8}$/.test(stem) ? stem : ""; load(x, f.name);
+  } catch (e) { fail(e); }
+}
+$("read").addEventListener("click", read);
+$("paste").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) read(); });
+$("file").addEventListener("change", async e => { const f = e.target.files[0]; await open(f); e.target.value = ""; });
+$("fresh").addEventListener("click", () => { turn++; busy = false; $("read").disabled = false; recipe = blank(); marks = {}; ownFile = pending = ""; imported = false; $("checked").checked = false; $("paste").value = ""; $("report").replaceChildren(); say(GOOD, "All settings are back to the start."); draw(); $("paste").focus({ preventScroll: true }); });
+for (const id of Object.keys(input)) input[id].addEventListener(id in FIELDS ? "change" : "input", e => { recipe[id] = id in FIELDS ? JSON.parse(e.target.value) : e.target.value; delete marks[id]; draw(); });
+for (const id of ["name", "source"]) input[id].addEventListener("blur", draw);
+$("form").addEventListener("submit", e => e.preventDefault());
+$("fname").addEventListener("input", e => { ownFile = fileStem(e.target.value); draw(); });
+$("fname").addEventListener("blur", draw);
+$("checked").addEventListener("change", draw);
+$("save").addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter" && !$("save").href) { e.preventDefault(); $("save").click(); } });
+$("save").addEventListener("click", e => {
+  if ($("save").href) return $("saved").replaceChildren(el("div", { className: "note" }, icon(...GOOD), el("span", {}, el("b", { textContent: `${file()} is on its way to your downloads. ` }), "Now copy it to FUJIMOD/RECIPES on the card.")));
+  e.preventDefault(); const p = problems(recipe)[0]; (p ? input[p[0]] : $("checked")).focus();
+});
+for (const name of ["dragover", "drop"]) addEventListener(name, e => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); if (name === "drop") open(e.dataTransfer.files[0]); } });
+$("inapp").hidden = !(/Discord|; wv\)|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|Reddit|Telegram/i.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
+draw();
+</script>
+</body>
+</html>
