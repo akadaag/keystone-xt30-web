@@ -1,4 +1,4 @@
-# Keystone 1.1 for the Fujifilm X-T30
+# Keystone 1.2 for the Fujifilm X-T30
 
 A web page that creates the card files of the Keystone mod on your own device, from two official Fujifilm firmware files that you select.
 
